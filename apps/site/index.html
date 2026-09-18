@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МОСТ — удалённый доступ к компьютерам | Официальный сайт</title>
+<meta name="description" content="МОСТ — российская платформа удалённого доступа: живой экран, управление мышью и клавиатурой, файлы, чат, запись сеансов. WebRTC end-to-end, свой сервер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#top">
+    <svg width="26" height="26" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0E1526"/><path d="M96 336 C 96 208, 416 208, 416 336" fill="none" stroke="#F0A63C" stroke-width="42" stroke-linecap="round"/><circle cx="96" cy="336" r="34" fill="#2FD3A6"/><circle cx="416" cy="336" r="34" fill="#2FD3A6"/></svg>
+    МОСТ
+  </a>
+  <div class="links">
+    <a href="#features">Возможности</a><a href="#security">Безопасность</a>
+    <a href="#how">Как работает</a><a href="#pricing">Тарифы</a><a href="#faq">Вопросы</a>
+  </div>
+  <a class="btn btn-amber" href="#download">Скачать агент</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow">// платформа удалённого доступа · v1.0</p>
+    <h1>Ваш компьютер —<br><em>на расстоянии взгляда</em></h1>
+    <p class="lead">МОСТ соединяет машины напрямую по WebRTC: оператор в браузере видит живой экран,
+      управляет мышью и клавиатурой, передаёт файлы и пишет в чат. Без сторонних облаков —
+      сервер знакомит пиров и ведёт журнал, трафик идёт end-to-end.</p>
+    <div class="cta">
+      <a class="btn btn-amber" href="#download">Скачать агент для Windows</a>
+      <a class="btn btn-ghost" href="#how">Как это работает</a>
+    </div>
+    <ul class="ticks">
+      <li>9-значный ID и одноразовый пароль</li>
+      <li>Захват всех мониторов, 5–60 FPS</li>
+      <li>Ctrl+Alt+Del и системные действия</li>
+    </ul>
+  </div>
+  <div class="hero-demo">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>сеанс · агент 481 516 234</span><b class="rec">● REC 00:42</b></div>
+      <div class="screen" id="screen">
+        <div class="desk-icon" style="left:8%;top:10%">🖥<span>Этот ПК</span></div>
+        <div class="desk-icon" style="left:8%;top:32%">📁<span>Отчёты</span></div>
+        <div class="desk-icon" style="left:8%;top:54%">📊<span>Q3.xlsx</span></div>
+        <div class="notepad">
+          <div class="np-bar">Блокнот — сводка</div>
+          <pre id="typed"></pre>
+        </div>
+        <div class="cursor" id="cur">➤</div>
+        <div class="taskbar"><b class="start">⊞</b><span class="tb-app on">Блокнот</span><span class="tb-app">Проводник</span><span class="clock" id="clock">--:--</span></div>
+      </div>
+      <div class="win-meta">
+        <span class="led-g"></span> WebRTC · DTLS-SRTP
+        <span id="fps">30 FPS</span><span id="kbps">2,4 Мбит/с</span><span>RTT 12 мс</span>
+      </div>
+    </div>
+    <p class="cap">Живой сеанс: курсор оператора печатает на удалённой машине</p>
+  </div>
+</header>
+
+<section id="features" class="sec">
+  <h2 class="h2">Что умеет МОСТ</h2>
+  <div class="feat">
+    <article class="f f-wide">
+      <h3>Живой экран и полное управление</h3>
+      <p>Захват всех мониторов через desktopCapturer, инъекция мыши и клавиатуры напрямую в Windows
+        (Win32 SendInput). Координаты нормируются под любое разрешение хоста — курсор оператора
+        попадает точно в цель.</p>
+      <div class="kbd"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Del</kbd> — доставляется на хост · <kbd>Win</kbd> · <kbd>Alt+Tab</kbd></div>
+    </article>
+    <article class="f"><h3>Файлы в обе стороны</h3><p>Передача кусками по DataChannel с прогрессом и подтверждениями. Принятые файлы агент складывает в «Загрузки/МОСТ».</p></article>
+    <article class="f"><h3>Чат и запись</h3><p>Чат внутри сеанса; запись экрана в webm одной кнопкой — у оператора и на хосте.</p></article>
+    <article class="f"><h3>Неконтролируемый доступ</h3><p>Постоянный пароль (хранится хэшем), автозапуск с ОС, работа в трее. Идеально для серверов и касс.</p></article>
+    <article class="f f-wide">
+      <h3>Журнал и админ-панель</h3>
+      <p>Каждый сеанс фиксируется с обеих сторон: кто, к кому, когда и сколько. Админ видит графики,
+        блокирует агентов и пользователей, настраивает политики: подтверждение на хосте, лимиты,
+        белый список IP.</p>
+    </article>
+  </div>
+</section>
+
+<section id="security" class="sec sec-dark">
+  <h2 class="h2">Безопасность — по умолчанию</h2>
+  <div class="sec-grid">
+    <div class="s-item"><b>01</b><h4>End-to-end трафик</h4><p>Видео, ввод и файлы идут peer-to-peer по WebRTC/DTLS-SRTP. Сервер не видит содержимое — только факт соединения.</p></div>
+    <div class="s-item"><b>02</b><h4>Явное согласие</h4><p>Доступ — после «Принять» на экране хоста (таймаут 30 с) либо по включённому неконтролируемому паролю.</p></div>
+    <div class="s-item"><b>03</b><h4>Пароли — только хэши</h4><p>Одноразовый пароль перегенерируется после сеанса, постоянный хранится как SHA-256 с солью.</p></div>
+    <div class="s-item"><b>04</b><h4>Свой сервер</h4><p>Сигнализация разворачивается в вашем контуре (docker-compose + coturn). WSS — через nginx.</p></div>
+    <div class="s-item"><b>05</b><h4>Полный аудит</h4><p>Журнал сеансов и событий в SQLite, политики и блокировки — из админ-панели.</p></div>
+    <div class="s-item"><b>06</b><h4>Без чужих облаков</h4><p>Работает полностью офлайн в LAN: свой брокер, свой TURN, ноль внешних зависимостей.</p></div>
+  </div>
+</section>
+
+<section id="how" class="sec">
+  <h2 class="h2">Три шага до сеанса</h2>
+  <div class="steps">
+    <div class="step"><span>1</span><h4>Установите агент на ПК-1</h4><p>EXE-инсталлятор или portable. Агент живёт в трее и показывает ID (9 цифр) и одноразовый пароль.</p></div>
+    <div class="arrow">⟶</div>
+    <div class="step"><span>2</span><h4>Откройте пульт на ПК-2</h4><p>Браузерный клиент: ввести ID и пароль, нажать «Подключиться». Никакой установки.</p></div>
+    <div class="arrow">⟶</div>
+    <div class="step"><span>3</span><h4>Примите запрос — и работайте</h4><p>На хосте всплывает «Принять/Отклонить». Дальше — живой экран, мышь, клавиатура, файлы, чат.</p></div>
+  </div>
+</section>
+
+<section id="pricing" class="sec sec-dark">
+  <h2 class="h2">Тарифы</h2>
+  <div class="plans">
+    <div class="plan"><h4>Личный</h4><div class="price">0 ₽</div><ul><li>1 агент, 1 оператор</li><li>Все функции сеанса</li><li>Свой сервер (self-host)</li></ul><a class="btn btn-ghost" href="#download">Скачать</a></div>
+    <div class="plan hot"><span class="tag">выбор команд</span><h4>Команда</h4><div class="price">990 ₽<small>/мес</small></div><ul><li>До 20 агентов</li><li>Админ-панель и политики</li><li>Журнал и запись сеансов</li><li>Поддержка в течение дня</li></ul><a class="btn btn-amber" href="#download">Начать</a></div>
+    <div class="plan tall"><h4>Предприятие</h4><div class="price">по запросу</div><ul><li>Агенты без ограничений</li><li>SSO и белый список IP</li><li>Развёртывание в контуре</li><li>SLA 99,9 и аудит-экспорт</li></ul><a class="btn btn-ghost" href="mailto:sales@most.example">Обсудить</a></div>
+  </div>
+</section>
+
+<section id="download" class="sec">
+  <h2 class="h2">Скачать агент</h2>
+  <div class="dl">
+    <div class="dl-card">
+      <b>МОСТ Агент 1.0.0 · Windows x64</b>
+      <div class="dl-row"><span>Инсталлятор (NSIS)</span><code>МОСТ-Агент-1.0.0-setup.exe</code><a class="btn btn-amber" href="#" onclick="alert('Соберите: cd apps/agent && npm run dist');return false;">Скачать .exe</a></div>
+      <div class="dl-row"><span>Portable (без установки)</span><code>МОСТ-Агент-1.0.0-portable.exe</code><a class="btn btn-ghost" href="#" onclick="alert('Соберите: cd apps/agent && npm run dist');return false;">Скачать</a></div>
+      <p class="mut">Требования: Windows 10/11 x64, 120 МБ места. Без dev-окружения на машине.</p>
+    </div>
+    <div class="dl-card">
+      <b>Сервер связи + TURN (docker)</b>
+      <pre class="code">git clone most && cd most/deploy
+docker compose up -d --build
+# signal :8787 · turn :3478 · web :8080</pre>
+      <p class="mut">Оператор открывается по адресу <code>http://ваш-хост:8080/</code></p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="sec sec-dark">
+  <h2 class="h2">Вопросы и ответы</h2>
+  <div class="faq">
+    <details><summary>Это «демо в браузере» или настоящий доступ?</summary><p>Настоящий. Агент — нативное Electron-приложение: захватывает экран ОС и инъектирует ввод через Win32 SendInput. Браузер — только клиент оператора; видео идёт WebRTC peer-to-peer. Демо-хост есть лишь для проверки UI без второй машины.</p></details>
+    <details><summary>Нужен ли статический IP?</summary><p>Нет. STUN/TURN (coturn из комплекта) проходит NAT. В одной LAN всё работает вообще без TURN.</p></details>
+    <details><summary>Как подключиться, когда за компьютером никого нет?</summary><p>Включите неконтролируемый доступ в агенте и задайте постоянный пароль — подключение пройдёт без «Принять».</p></details>
+    <details><summary>Работает ли Ctrl+Alt+Del?</summary><p>Да, в типовых конфигурациях Windows. В доменах с жёсткими политиками требуется запуск агента службой (SAS) — точка расширения предусмотрена.</p></details>
+    <details><summary>Можно ли полностью офлайн?</summary><p>Да: поднимите сервер и coturn из docker-compose в своей сети — внешних соединений не будет вовсе.</p></details>
+  </div>
+</section>
+
+<footer class="foot">
+  <div>© 2026 МОСТ · платформа удалённого доступа</div>
+  <div class="mut">Сделано на WebRTC · Win32 SendInput · Node + SQLite</div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

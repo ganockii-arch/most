@@ -1,0 +1,28 @@
+# МОСТ Агент — сборка .exe-инсталлятора (NSIS) и portable-версии.
+# Команда: npm run dist  (в каталоге apps/agent)
+appId: ru.most.agent
+productName: "МОСТ Агент"
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - src/ui.html
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: "МОСТ-Агент-${version}-${target}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: "МОСТ Агент"
+portable:
+  artifactName: "МОСТ-Агент-${version}-portable.${ext}"

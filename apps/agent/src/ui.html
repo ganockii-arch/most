@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>МОСТ Агент</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ws: wss: http: https:;">
+<style>
+  :root { --bg:#0B1220; --panel:#111A2C; --line:#22304a; --txt:#E8EDF6; --mut:#8CA0BE; --amber:#F0A63C; --green:#2FD3A6; --red:#F0564A; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--txt); font:14px/1.45 "Segoe UI",system-ui,sans-serif; overflow:hidden; }
+  .wrap { height:100vh; display:flex; flex-direction:column; }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  header b { font-size:15px; letter-spacing:.04em; }
+  .chip { margin-left:auto; font-size:11px; padding:3px 10px; border-radius:99px; border:1px solid var(--line); color:var(--mut); display:flex; gap:6px; align-items:center; }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--mut); }
+  .led.on { background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2s infinite; }
+  .led.warn { background:var(--amber); box-shadow:0 0 8px var(--amber); }
+  @keyframes pulse { 50% { opacity:.55; } }
+  main { flex:1; overflow:auto; padding:14px 16px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h3 { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--mut); margin-bottom:8px; font-weight:600; }
+  .idline { font-family:Consolas,monospace; font-size:30px; letter-spacing:.12em; color:var(--amber); }
+  .passline { font-family:Consolas,monospace; font-size:20px; letter-spacing:.2em; margin-top:4px; }
+  label { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:7px 0; font-size:13px; color:var(--mut); }
+  input, select { background:#0D1526; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:13px; width:170px; }
+  input[type=checkbox] { width:auto; accent-color:var(--amber); }
+  input[type=range] { width:120px; }
+  .btn { background:var(--amber); color:#1a1204; border:0; border-radius:7px; padding:7px 14px; font-weight:700; cursor:pointer; font-size:13px; }
+  .btn:active { transform:scale(.97); }
+  .btn.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); font-weight:500; }
+  .btn.red { background:var(--red); color:#fff; }
+  .btn.green { background:var(--green); color:#06281e; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #log, #chatbox { max-height:150px; overflow:auto; font-size:12px; font-family:Consolas,monospace; display:flex; flex-direction:column; gap:3px; }
+  #log div span { color:var(--mut); margin-right:6px; }
+  .msg { padding:5px 9px; border-radius:8px; max-width:85%; }
+  .msg.me { align-self:flex-end; background:#25344f; }
+  .msg.op { align-self:flex-start; background:#1d2a42; border:1px solid var(--line); }
+  /* модалка запроса доступа: fixed, строго по центру, поверх ВСЕГО (включая скролл) */
+  #modal { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(5,9,18,.85);
+           display:none; align-items:center; justify-content:center; z-index:2147483000; }
+  #modal.show { display:flex; }
+  .mdlg { background:var(--panel); border:1px solid var(--amber); border-radius:12px; padding:22px; width:330px; text-align:center; }
+  .mdlg h2 { font-size:17px; margin-bottom:6px; }
+  .mdlg p { color:var(--mut); font-size:13px; margin-bottom:14px; }
+  .bar { height:4px; background:#0D1526; border-radius:2px; overflow:hidden; margin-bottom:14px; }
+  .bar i { display:block; height:100%; background:var(--amber); width:100%; transition:width .3s linear; }
+  footer { padding:8px 16px; border-top:1px solid var(--line); font-size:11px; color:var(--mut); display:flex; gap:12px; }
+  ::-webkit-scrollbar { width:8px; } ::-webkit-scrollbar-thumb { background:#243450; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="22" height="22" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0E1526"/><path d="M96 336 C 96 208, 416 208, 416 336" fill="none" stroke="#F0A63C" stroke-width="42" stroke-linecap="round"/><circle cx="96" cy="336" r="34" fill="#2FD3A6"/><circle cx="416" cy="336" r="34" fill="#2FD3A6"/></svg>
+    <b>МОСТ Агент</b>
+    <span class="chip"><i class="led" id="led"></i><span id="state">офлайн</span></span>
+  </header>
+  <main>
+    <section class="card">
+      <h3>Данные для подключения</h3>
+      <div class="idline" id="id">— — —</div>
+      <div class="passline" id="pass">······</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="copy">Скопировать ID+пароль</button>
+        <button class="btn ghost" id="reconnect">Переподключить</button>
+        <button class="btn red" id="endbtn" style="display:none">Завершить сеанс</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Неконтролируемый доступ</h3>
+      <label>Разрешить вход по постоянному паролю <input type="checkbox" id="unatt"></label>
+      <label>Постоянный пароль <input type="password" id="unatt-pass" placeholder="мин. 6 символов"></label>
+      <div class="row"><button class="btn" id="unatt-save">Сохранить</button><span id="unatt-note" style="font-size:12px;color:var(--mut)"></span></div>
+    </section>
+    <section class="card">
+      <h3>Настройки</h3>
+      <label>Сервер сигнализации <input id="s-broker" style="width:220px"></label>
+      <label>STUN <input id="s-stun"></label>
+      <label>TURN (url) <input id="s-turn"></label>
+      <label>Монитор <select id="s-mon"></select></label>
+      <label>FPS <input type="range" id="s-fps" min="5" max="60" step="5"><b id="s-fps-v" style="color:var(--txt)">30</b></label>
+      <label>Качество <select id="s-q"><option value="low">Эконом (≈900 кбит/с)</option><option value="medium">Стандарт (≈3,5 Мбит/с)</option><option value="high">Максимум (≈8 Мбит/с)</option></select></label>
+      <label>Автозапуск с ОС <input type="checkbox" id="s-auto"></label>
+      <label>Сворачиваться в трей <input type="checkbox" id="s-min"></label>
+      <div class="row"><button class="btn" id="s-save">Сохранить</button></div>
+    </section>
+    <section class="card">
+      <h3>Сеанс</h3>
+      <div class="row">
+        <button class="btn ghost" id="rec">● Запись экрана</button>
+        <button class="btn ghost" id="sendfile">Отправить файл оператору</button>
+      </div>
+      <div id="files" style="margin-top:8px;font-size:12px;color:var(--mut)"></div>
+      <div id="chatbox" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:6px"><input id="chat-in" placeholder="Сообщение оператору…" style="flex:1"><button class="btn" id="chat-send">→</button></div>
+    </section>
+    <section class="card">
+      <h3>Журнал · последние 20 событий (брокер, запросы, сеансы, файлы, ошибки)</h3>
+      <div id="log"></div>
+    </section>
+  </main>
+  <footer><span id="host">…</span><span style="margin-left:auto">МОСТ Агент v1.0.0</span></footer>
+</div>
+
+<div id="modal">
+  <div class="mdlg">
+    <h2>Запрос удалённого доступа</h2>
+    <p id="m-who">Оператор запрашивает управление этим компьютером</p>
+    <div class="bar"><i id="m-bar"></i></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn green" id="m-yes">Принять</button>
+      <button class="btn red" id="m-no">Отклонить</button>
+    </div>
+  </div>
+</div>
+<script src="../dist/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "@most/agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "МОСТ Агент — управляемый хост: захват экрана (desktopCapturer), инъекция ввода Win32 SendInput (koffi, prebuilt, без node-gyp), WebRTC",
+  "main": "dist/main.js",
+  "author": "МОСТ",
+  "scripts": {
+    "compile": "tsc && esbuild src/ui.ts --bundle --platform=browser --target=chrome120 --outfile=dist/ui.js",
+    "start": "npm run compile && electron .",
+    "dist": "npm run compile && electron-builder --win nsis portable",
+    "postinstall": "echo 'koffi, electron и esbuild используют prebuilt-бинари — компиляция не требуется'"
+  },
+  "dependencies": {
+    "koffi": "^2.9.4"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2"
+  },
+  "allowScripts": {
+    "koffi@2.16.3": true,
+    "electron@35.7.5": true
+  }
+}

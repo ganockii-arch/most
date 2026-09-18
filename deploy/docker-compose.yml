@@ -1,0 +1,57 @@
+# МОСТ — инфраструктура: сигнализация + STUN/TURN + статика.
+# Запуск: cd deploy && docker compose up -d --build
+# Перед первым запуском соберите статику (см. scripts/build-installer.sh и README):
+#   оператор  → apps/operator/dist   (подаётся сервером связи как STATIC_DIR)
+#   админка   → apps/admin/dist      (подаётся оператором по пути /admin)
+version: "3.9"
+
+services:
+  signal:
+    build:
+      context: ..
+      dockerfile_inline: |
+        FROM node:22-alpine
+        WORKDIR /app
+        COPY server/package.json server/tsconfig.json ./
+        RUN npm install
+        COPY server/src ./src
+        RUN npx tsc
+        EXPOSE 8787
+        EXPOSE 3478/udp
+        CMD ["node", "dist/index.js"]
+    container_name: most-signal
+    restart: unless-stopped
+    environment:
+      PORT: "8787"
+      DB_PATH: /data/most.db
+      STATIC_DIR: /static/operator
+    volumes:
+      - most-data:/data
+      - ../apps/operator/dist:/static/operator:ro
+    ports:
+      - "8787:8787"
+      - "3478:3478/udp"   # встроенный STUN (RFC 5389)
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8787/api/health"]
+      interval: 20s
+      timeout: 3s
+      retries: 3
+
+  coturn:
+    image: coturn/coturn:latest
+    container_name: most-turn
+    restart: unless-stopped
+    network_mode: host    # TURN: прямой доступ к UDP-портам без маппинга
+    command:
+      - "-n"
+      - "--listening-port=3478"
+      - "--realm=most.local"
+      - "--lt-cred-mech"
+      - "--user=most:most-turn-2026"
+      - "--fingerprint"
+      - "--min-port=49152"
+      - "--max-port=49200"
+      - "--log-file=stdout"
+
+volumes:
+  most-data:
